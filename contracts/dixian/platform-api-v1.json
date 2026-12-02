@@ -16,6 +16,294 @@
     }
   ],
   "paths": {
+    "/admin/integrations/erp": {
+      "get": {
+        "operationId": "getErpSettings",
+        "summary": "Read global ERP settings; requires organization:manage for every current active company or an existing explicit global grant",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpSettings",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpSettings" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        }
+      },
+      "put": {
+        "operationId": "configureErpSettings",
+        "summary": "Replace global ERP settings using the current revision and invalidate existing connections",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpSettings",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpSettings" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ErpSettings" }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/erp/connection": {
+      "get": {
+        "operationId": "getMyErpConnection",
+        "summary": "Read only the current employee connection without credentials",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpConnectionStatus",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpConnectionStatus" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        }
+      },
+      "post": {
+        "operationId": "bindMyErpConnection",
+        "summary": "Authenticate the current employee ERP login over same-origin JSON and HTTPS",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpConnectionStatus",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpConnectionStatus" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ErpCredentialRequest" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnectMyErpConnection",
+        "summary": "Revoke only the current employee ERP connection",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpConnectionStatus",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpConnectionStatus" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        }
+      }
+    },
+    "/integrations/erp/{userId}/connection": {
+      "servers": [
+        {
+          "url": "/internal/v1"
+        }
+      ],
+      "get": {
+        "operationId": "getRuntimeErpConnection",
+        "summary": "Runtime-only descriptor; connected users receive personal tokens, other configured states receive the nonsecret Bearer erp-discovery marker; never the ERP service token",
+        "security": [
+          {
+            "InternalServiceBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpRuntimeConnection",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpRuntimeConnection" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        },
+        "parameters": [
+          {
+            "name": "x-dixian-service-identity",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "dixian-runtime"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Uuid" }
+          }
+        ]
+      }
+    },
+    "/integrations/erp/resolve": {
+      "servers": [
+        {
+          "url": "/internal/v1"
+        }
+      ],
+      "post": {
+        "operationId": "resolveErpPersonalToken",
+        "summary": "ERP-only current binding lookup after active employee and current ERP RBAC validation",
+        "security": [
+          {
+            "InternalServiceBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpResolvedConnection",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpResolvedConnection" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ErpResolveRequest" }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "x-dixian-service-identity",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "dixian-erp"
+            }
+          }
+        ]
+      }
+    },
+    "/integrations/erp/expire": {
+      "servers": [
+        {
+          "url": "/internal/v1"
+        }
+      ],
+      "post": {
+        "operationId": "expireErpPersonalBinding",
+        "summary": "ERP-only compare-and-expire callback; stale revisions have no effect",
+        "security": [
+          {
+            "InternalServiceBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ErpAcknowledged",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErpAcknowledged" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErpFailure" },
+          "401": { "$ref": "#/components/responses/ErpFailure" },
+          "403": { "$ref": "#/components/responses/ErpFailure" },
+          "409": { "$ref": "#/components/responses/ErpFailure" },
+          "503": { "$ref": "#/components/responses/ErpFailure" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ErpExpireRequest" }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "x-dixian-service-identity",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "dixian-erp"
+            }
+          }
+        ]
+      }
+    },
     "/me/permissions": {
       "get": {
         "operationId": "getMyPermissions",
@@ -975,6 +1263,12 @@
             "in": "query",
             "required": false,
             "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "include_deleted",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
@@ -1016,6 +1310,41 @@
           "400": { "$ref": "#/components/responses/InvalidRequest" },
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/admin/accounts/{user_id}": {
+      "delete": {
+        "operationId": "deletePlatformAccount",
+        "summary": "Delete a local account, revoke its access and free its employee number, username and email",
+        "security": [{ "SessionCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "reason": { "$ref": "#/components/schemas/AuditReason" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted account",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccountDeletionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
           "409": { "$ref": "#/components/responses/Conflict" }
         }
       }
@@ -1640,6 +1969,42 @@
           "403": { "$ref": "#/components/responses/Forbidden" },
           "409": { "$ref": "#/components/responses/Conflict" },
           "502": { "$ref": "#/components/responses/BadGateway" }
+        }
+      }
+    },
+    "/agents/creation-modules": {
+      "get": {
+        "operationId": "listAgentCreationModules",
+        "summary": "List enabled modules in the signed-in user's agent creation or configuration scope",
+        "security": [{ "SessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Modules available for agent creation, including empty modules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["modules"],
+                  "properties": {
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["resource_key", "name", "department_name"],
+                        "properties": {
+                          "resource_key": { "type": "string" },
+                          "name": { "type": "string" },
+                          "department_name": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
         }
       }
     },
@@ -2522,6 +2887,65 @@
           "409": { "$ref": "#/components/responses/Conflict" },
           "502": { "$ref": "#/components/responses/BadGateway" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/operations/task-errors": {
+      "get": {
+        "operationId": "getTaskErrorRates",
+        "summary": "Count failed and terminal runs started in the last seven days within the caller’s settings:manage company scopes",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Input groups and the five-minute elapsed-time group may overlap. Excluded counts cancelled, pending and unobserved outcomes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "text",
+                    "document",
+                    "multimodal",
+                    "long",
+                    "unknown",
+                    "excluded"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": {
+                      "$ref": "#/components/schemas/TaskOutcomeCounts"
+                    },
+                    "document": {
+                      "$ref": "#/components/schemas/TaskOutcomeCounts"
+                    },
+                    "multimodal": {
+                      "$ref": "#/components/schemas/TaskOutcomeCounts"
+                    },
+                    "long": {
+                      "$ref": "#/components/schemas/TaskOutcomeCounts"
+                    },
+                    "unknown": {
+                      "$ref": "#/components/schemas/TaskOutcomeCounts"
+                    },
+                    "excluded": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         }
       }
     },
@@ -4114,6 +4538,352 @@
   },
   "components": {
     "schemas": {
+      "ErpSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "serviceUrl",
+          "mcpUrl",
+          "ledger",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "serviceUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Fixed ERP service base URL on an explicitly allowed HTTPS origin; empty only while disabled."
+          },
+          "mcpUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "MCP URL on an explicitly allowed HTTPS origin; empty only while disabled."
+          },
+          "ledger": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "ErpCredentialRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "writeOnly": true
+          }
+        }
+      },
+      "ErpConnectionStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configured",
+          "state",
+          "revision"
+        ],
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unbound",
+              "connected",
+              "reauth_required"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "erpUsername": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ledger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "ErpRuntimeConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configured",
+          "state",
+          "revision"
+        ],
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unbound",
+              "connected",
+              "reauth_required"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "erpUsername": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ledger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "server": {
+            "$ref": "#/components/schemas/ErpMcpServer"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "configured": {
+                "const": false
+              }
+            },
+            "not": {
+              "required": [
+                "server"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "configured": {
+                "const": true
+              }
+            },
+            "required": [
+              "server"
+            ]
+          }
+        ]
+      },
+      "ErpMcpServer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "url",
+          "headers"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "const": "erp"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "Authorization"
+            ],
+            "properties": {
+              "Authorization": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "description": "Personal binding bearer when connected; fixed nonsecret Bearer erp-discovery otherwise. Never contains ERP_SERVICE_TOKEN.",
+                "example": "Bearer erp-discovery",
+                "x-dixian-sensitive": true
+              }
+            }
+          }
+        }
+      },
+      "ErpResolveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "x-dixian-sensitive": true
+          }
+        }
+      },
+      "ErpExpireRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bindingId",
+          "revision"
+        ],
+        "properties": {
+          "bindingId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "ErpResolvedConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bindingId",
+          "revision",
+          "userId",
+          "erpUsername",
+          "ledger",
+          "session",
+          "expiresAt"
+        ],
+        "properties": {
+          "bindingId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "userId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "erpUsername": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ledger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "session": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "x-dixian-sensitive": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ErpAcknowledged": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "ErpErrorEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error_code",
+          "message",
+          "request_id",
+          "trace_id",
+          "log_number",
+          "retryable"
+        ],
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "REQUEST_INVALID",
+              "AUTH_UNAUTHENTICATED",
+              "AUTH_FORBIDDEN",
+              "RESOURCE_NOT_FOUND",
+              "RESOURCE_CONFLICT",
+              "CONTEXT_INVALID",
+              "IDEMPOTENCY_KEY_REUSED",
+              "VERSION_CONFLICT",
+              "EVENT_RESUME_EXPIRED",
+              "RATE_LIMITED",
+              "DEPENDENCY_BAD_GATEWAY",
+              "DEPENDENCY_UNAVAILABLE",
+              "DEPENDENCY_TIMEOUT",
+              "ERP_AUTH_REQUIRED",
+              "ERP_REAUTH_REQUIRED",
+              "ERP_INVALID_CREDENTIALS",
+              "ERP_UNAVAILABLE",
+              "ERP_NOT_CONFIGURED",
+              "ERP_HTTPS_REQUIRED",
+              "ERP_ACCOUNT_ALREADY_BOUND"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Generic user-safe text. Authorization denials never expose resource metadata."
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "trace_id": {
+            "$ref": "#/components/schemas/TraceId"
+          },
+          "log_number": {
+            "$ref": "#/components/schemas/LogNumber"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_seconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
       "Uuid": {
         "type": "string",
         "format": "uuid",
@@ -5813,6 +6583,21 @@
           }
         },
         "additionalProperties": false
+      },
+      "TaskOutcomeCounts": {
+        "type": "object",
+        "required": ["failed", "total"],
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       },
       "ClassificationMetrics": {
         "type": "object",
@@ -7572,6 +8357,15 @@
           "is_active": { "type": "boolean" }
         }
       },
+      "AccountDeletionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "deleted"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Uuid" },
+          "deleted": { "type": "boolean", "enum": [true] }
+        }
+      },
       "PasswordResetRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -7866,7 +8660,8 @@
           "is_active",
           "employment_status",
           "positions",
-          "active_assignment_count"
+          "active_assignment_count",
+          "deleted_at"
         ],
         "properties": {
           "id": { "$ref": "#/components/schemas/Uuid" },
@@ -7877,7 +8672,8 @@
           "is_active": { "type": "boolean" },
           "employment_status": { "type": "string", "minLength": 1 },
           "positions": { "type": "array", "items": { "type": "object" } },
-          "active_assignment_count": { "type": "integer", "minimum": 0 }
+          "active_assignment_count": { "type": "integer", "minimum": 0 },
+          "deleted_at": { "type": ["string", "null"], "format": "date-time" }
         }
       },
       "RbacUserListResponse": {
@@ -9283,6 +10079,11 @@
       }
     },
     "securitySchemes": {
+      "InternalServiceBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Dedicated service bearer plus an exact x-dixian-service-identity header. ERP callbacks accept only dixian-erp and the independent ERP service token."
+      },
       "SessionCookie": {
         "type": "apiKey",
         "in": "cookie",
@@ -9565,6 +10366,14 @@
       }
     },
     "responses": {
+      "ErpFailure": {
+        "description": "Safe ERP or Platform error with no credentials or upstream diagnostics. Error codes are explicit.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErpErrorEnvelope" }
+          }
+        }
+      },
       "InvalidRequest": {
         "description": "Request payload or query is invalid",
         "x-dixian-error-codes": ["REQUEST_INVALID"],
