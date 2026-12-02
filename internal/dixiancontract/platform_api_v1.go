@@ -2,7 +2,7 @@
 
 package dixiancontract
 
-const ContractSHA256 = "b0e344b2e0219dbb9aa2dd6877531d21a2f59315a16c0e718d8e7b3c0200c086"
+const ContractSHA256 = "289ae2731a065360ceaaee1c72044bf7b682e8d700d155caffc2a705552e85c9"
 
 var RequestContextFields = []string{
 	"request_id",
