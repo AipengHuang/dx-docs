@@ -93,3 +93,12 @@ func TestReadFile(t *testing.T) {
 	imageRefs := GetImageRefsFromResponse(resp)
 	log.Printf("INFO: content_len=%d, images=%d", len(resp.MarkdownContent), len(imageRefs))
 }
+
+func TestGetMaxMessageSizeIncludesFramingHeadroom(t *testing.T) {
+	t.Setenv("MAX_FILE_SIZE_MB", "500")
+	got := getMaxMessageSize()
+	want := 520 * 1024 * 1024
+	if got != want {
+		t.Fatalf("getMaxMessageSize() = %d, want %d", got, want)
+	}
+}
