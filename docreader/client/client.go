@@ -15,7 +15,8 @@ import (
 func getMaxMessageSize() int {
 	if sizeStr := os.Getenv("MAX_FILE_SIZE_MB"); sizeStr != "" {
 		if size, err := strconv.Atoi(sizeStr); err == nil && size > 0 {
-			return size * 1024 * 1024
+			// Reserve 20 MiB for gRPC/protobuf framing overhead on top of raw file bytes.
+			return (size + 20) * 1024 * 1024
 		}
 	}
 	return 50 * 1024 * 1024
